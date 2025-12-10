@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The ADAM NUMBER Protocol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- NEO-BRUTALISM CSS VARIABLES --- */
+        :root {
+            --bg-color: #f0f0d0; /* Pale yellowish background */
+            --text-color: #121212;
+            --border-thick: 4px solid #000000;
+            --border-thin: 2px solid #000000;
+            --shadow-hard: 6px 6px 0px #000000;
+            --shadow-hover: 2px 2px 0px #000000;
+            
+            /* Accent Colors */
+            --color-neon-green: #39FF14;
+            --color-hot-pink: #FF10F0;
+            --color-electric-blue: #00F0FF;
+            --color-alert-yellow: #FFF000;
+        }
+
+        /* --- BASE STYLES --- */
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background-color: var(--color-neon-green);
+            display: inline-block;
+            border: var(--border-thick);
+            padding: 10px 20px;
+            box-shadow: var(--shadow-hard);
+        }
+
+        h2 {
+            font-size: 2rem;
+            background-color: var(--color-electric-blue);
+            border: var(--border-thick);
+            padding: 5px 15px;
+            display: inline-block;
+            margin-top: 40px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border: var(--border-thick);
+            padding: 30px;
+            box-shadow: var(--shadow-hard);
+        }
+
+        /* --- VISUAL DIAGRAM STYLES --- */
+        .visual-diagram-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #e0e0e0;
+            border: var(--border-thick);
+        }
+
+        .step-box {
+            background: white;
+            border: var(--border-thick);
+            padding: 15px;
+            text-align: center;
+            width: 180px;
+            box-shadow: var(--shadow-hard);
+            position: relative;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .step-box:hover {
+            transform: translate(2px, 2px);
+            box-shadow: var(--shadow-hover);
+            background: var(--color-alert-yellow);
+        }
+
+        .step-value {
+            font-family: 'Archivo Black';
+            font-size: 1.5rem;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .step-label {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .arrow {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-hot-pink);
+        }
+
+        /* --- INTERACTIVE CHECKER --- */
+        .checker-zone {
+            background: var(--color-hot-pink);
+            padding: 20px;
+            border: var(--border-thick);
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="number"] {
+            border: var(--border-thick);
+            padding: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            width: 150px;
+            box-shadow: var(--shadow-hard);
+        }
+
+        .btn-brutal {
+            background-color: var(--color-neon-green);
+            border: var(--border-thick);
+            color: black;
+            padding: 12px 24px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 1.2rem;
+            font-family: 'Archivo Black';
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: var(--shadow-hard);
+            transition: all 0.1s;
+        }
+
+        .btn-brutal:hover {
+            background-color: var(--color-alert-yellow);
+            box-shadow: var(--shadow-hover);
+            transform: translate(4px, 4px);
+        }
+
+        .btn-brutal:active {
+             transform: translate(6px, 6px);
+             box-shadow: none;
+        }
+
+        #result-display {
+            font-family: 'Archivo Black';
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            background: white;
+            border: var(--border-thick);
+            display: none; /* Hidden by default */
+        }
+
+        /* --- CODING ZONE (TABS) --- */
+        .tabs {
+            margin-top: 30px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            background-color: #ccc;
+            border: var(--border-thick);
+            border-bottom: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Archivo Black';
+            text-transform: uppercase;
+            flex-grow: 1;
+            transition: background 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--color-neon-green);
+            margin-bottom: -4px; /* Overlap border */
+            z-index: 2;
+        }
+
+        .code-content {
+            display: none;
+            border: var(--border-thick);
+            background: #1a1a1a; /* Dark terminal bg */
+            color: var(--color-neon-green);
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: var(--shadow-hard);
+            z-index: 1;
+            position: relative;
+        }
+
+        .code-content.active {
+            display: block;
+        }
+
+        pre {
+            margin: 0;
+        }
+        
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .comment { color: #888; }
+        .keyword { color: var(--color-hot-pink); font-weight: bold;}
+        .type { color: var(--color-electric-blue); font-weight: bold;}
+
+        @media (max-width: 768px) {
+            .visual-diagram-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>The Adam Number Protocol</h1>
+        <p style="font-weight: bold; background: var(--color-alert-yellow); display: inline-block; padding: 5px; border: 2px solid black;">
+            WARNING: Contains mathematical mirroring.
+        </p>
+    </header>
+
+    <section>
+        <h2>What is it?</h2>
+        <p>An <strong>Adam Number</strong> is a number that exhibits a specific kind of symmetry involving reversing its digits and squaring values. It's mathematical mirroring.</p>
+        <p style="border-left: 6px solid var(--color-hot-pink); padding-left: 15px; font-size: 1.1rem;">
+            A number <strong>N</strong> is an Adam Number if: The square of <strong>N</strong>, when reversed, is equal to the square of the <strong>reverse of N</strong>.
+        </p>
+    </section>
+
+    <section>
+        <h2>Visualizing the Workflow</h2>
+        <p>Let's define the process visually using the number <strong>12</strong> as our test subject. Hover over the boxes to trace the path.</p>
+
+        <div class="visual-diagram-container">
+            <div class="step-box">
+                <span class="step-label">Start</span>
+                <span class="step-value">12</span>
+                <span class="step-label">Original Number</span>
+            </div>
+            
+            <div class="arrow">→</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="step-box" style="background: var(--color-electric-blue);">
+                    <span class="step-label">Path A: Square it</span>
+                    <span class="step-value">144</span>
+                    <span class="step-label">(12 x 12)</span>
+                </div>
+                 <div class="step-box" style="background: var(--color-hot-pink);">
+                    <span class="step-label">Path B: Reverse it</span>
+                    <span class="step-value">21</span>
+                    <span class="step-label">(Reverse of 12)</span>
+                </div>
+            </div>
+
+             <div class="arrow">→</div>
+
+             <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="step-box" style="background: var(--color-electric-blue);">
+                    <span class="step-label">Path A: Reverse Result</span>
+                    <span class="step-value" style="border: 3px dotted black;">441</span>
+                    <span class="step-label">(Reverse of 144)</span>
+                </div>
+                 <div class="step-box" style="background: var(--color-hot-pink);">
+                    <span class="step-label">Path B: Square Result</span>
+                    <span class="step-value" style="border: 3px dotted black;">441</span>
+                    <span class="step-label">(21 x 21)</span>
+                </div>
+            </div>
+            
+            <div class="arrow">→</div>
+            
+             <div class="step-box" style="background: var(--color-neon-green);">
+                <span class="step-label">Final Check</span>
+                <span class="step-value">MATCH!</span>
+                <span class="step-label">441 == 441</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Interactive Tester</h2>
+        <p>Don't believe the math? Test a number yourself right here.</p>
+        <div class="checker-zone">
+            <label for="adamInput" style="font-weight: bold;">ENTER NUMBER:</label>
+            <input type="number" id="adamInput" placeholder="e.g., 13">
+            <button class="btn-brutal" onclick="checkAdam()">INITIATE CHECK</button>
+            <div id="result-display">WAITING FOR INPUT...</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>The Coding Zone</h2>
+        <p>How to implement this logic in four different languages. Click tabs to switch.</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'c-code')">C Language</button>
+            <button class="tab-btn" onclick="openTab(event, 'cpp-code')">C++</button>
+            <button class="tab-btn" onclick="openTab(event, 'python-code')">Python</button>
+            <button class="tab-btn" onclick="openTab(event, 'java-code')">Java</button>
+        </div>
+
+        <div id="c-code" class="code-content active">
+            <h3 style="color: var(--color-neon-green); border: none; background: none; padding: 0; box-shadow: none;">[ C Implementation ]</h3>
+            <p class="comment">/* In C, we use mathematical loops (modulo and division) to reverse integers. */</p>
+<pre><code>
+#include &lt;stdio.h&gt;
+
+<span class="comment">// Helper function to reverse an integer</span>
+<span class="type">int</span> reverseNumber(<span class="type">int</span> num) {
+    <span class="type">int</span> reversed = 0;
+    while (num &gt; 0) {
+        reversed = reversed * 10 + (num % 10);
+        num = num / 10;
+    }
+    return reversed;
+}
+
+<span class="comment">// Function to check Adam condition</span>
+<span class="type">int</span> isAdam(<span class="type">int</span> num) {
+    <span class="type">int</span> originalSquare = num * num;
+    <span class="type">int</span> reversedNum = reverseNumber(num);
+    <span class="type">int</span> reversedSquare = reversedNum * reversedNum;
+    
+    <span class="comment">// Check if reverse of original square equals square of reversed number</span>
+    if (reverseNumber(originalSquare) == reversedSquare) {
+        return 1; <span class="comment">// True</span>
+    }
+    return 0; <span class="comment">// False</span>
+}
+
+<span class="type">int</span> main() {
+    <span class="type">int</span> num = 12;
+    if (isAdam(num)) {
+        printf("%d is an Adam Number.", num);
+    } else {
+        printf("%d is NOT an Adam Number.", num);
+    }
+    return 0;
+}
+</code></pre>
+        </div>
+
+        <div id="cpp-code" class="code-content">
+            <h3 style="color: var(--color-neon-green); border: none; background: none; padding: 0; box-shadow: none;">[ C++ Implementation ]</h3>
+            <p class="comment">// Very similar to C, using the mathematical approach for efficiency.</p>
+<pre><code>
+#include &lt;iostream&gt;
+
+using namespace std;
+
+<span class="comment">// Helper function to reverse an integer</span>
+<span class="type">int</span> reverseNumber(<span class="type">int</span> num) {
+    <span class="type">int</span> reversed = 0;
+    while (num &gt; 0) {
+        reversed = reversed * 10 + (num % 10);
+        num = num / 10;
+    }
+    return reversed;
+}
+
+<span class="type">bool</span> isAdam(<span class="type">int</span> num) {
+    <span class="type">int</span> originalSquare = num * num;
+    <span class="type">int</span> reversedNum = reverseNumber(num);
+    <span class="type">int</span> reversedSquare = reversedNum * reversedNum;
+    
+    <span class="keyword">return</span> (reverseNumber(originalSquare) == reversedSquare);
+}
+
+<span class="type">int</span> main() {
+    <span class="type">int</span> num = 13;
+    if (isAdam(num)) {
+        cout &lt;&lt; num &lt;&lt; " is an Adam Number." &lt;&lt; endl;
+    } else {
+        cout &lt;&lt; num &lt;&lt; " is NOT an Adam Number." &lt;&lt; endl;
+    }
+    return 0;
+}
+</code></pre>
+        </div>
+
+        <div id="python-code" class="code-content">
+            <h3 style="color: var(--color-neon-green); border: none; background: none; padding: 0; box-shadow: none;">[ Python Implementation ]</h3>
+            <p class="comment"># Python makes this incredibly easy by converting numbers to strings and slicing them to reverse.</p>
+<pre><code>
+<span class="keyword">def</span> <span class="type">reverse_number</span>(n):
+    <span class="comment"># Convert to string, slice backwards [::-1], convert back to int</span>
+    <span class="keyword">return</span> int(str(n)[::-1])
+
+<span class="keyword">def</span> <span class="type">is_adam_number</span>(num):
+    <span class="comment"># 1. Square original</span>
+    original_square = num ** 2
+    
+    <span class="comment"># 2. Reverse original</span>
+    reversed_num = reverse_number(num)
+    
+    <span class="comment"># 3. Square reversed</span>
+    reversed_square = reversed_num ** 2
+    
+    <span class="comment"># 4. Compare reverse of (1) with result of (3)</span>
+    <span class="keyword">if</span> reverse_number(original_square) == reversed_square:
+        <span class="keyword">return</span> True
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> False
+
+<span class="comment"># Main Execution</span>
+num_to_check = 12
+<span class="keyword">if</span> is_adam_number(num_to_check):
+    print(f"{num_to_check} IS an Adam Number")
+<span class="keyword">else</span>:
+    print(f"{num_to_check} is NOT an Adam Number")
+</code></pre>
+        </div>
+
+        <div id="java-code" class="code-content">
+             <h3 style="color: var(--color-neon-green); border: none; background: none; padding: 0; box-shadow: none;">[ Java Implementation ]</h3>
+            <p class="comment">// Java implementation using standard class structure and math loop.</p>
+<pre><code>
+<span class="keyword">public class</span> AdamNumberCheck {
+
+    <span class="comment">// Method to reverse a number</span>
+    <span class="keyword">public static int</span> reverseNumber(<span class="type">int</span> num) {
+        <span class="type">int</span> reversed = 0;
+        while (num != 0) {
+            <span class="type">int</span> digit = num % 10;
+            reversed = reversed * 10 + digit;
+            num /= 10;
+        }
+        return reversed;
+    }
+
+    <span class="keyword">public static boolean</span> isAdam(<span class="type">int</span> num) {
+        <span class="type">int</span> originalSquare = num * num;
+        <span class="type">int</span> reversedNum = reverseNumber(num);
+        <span class="type">int</span> reversedSquare = reversedNum * reversedNum;
+
+        <span class="comment">// Compare reverse of original square with square of reversed number</span>
+        <span class="keyword">return</span> reverseNumber(originalSquare) == reversedSquare;
+    }
+
+    <span class="keyword">public static void</span> main(String[] args) {
+        <span class="type">int</span> num = 102;
+        if (isAdam(num)) {
+            System.out.println(num + " is an Adam Number.");
+        } else {
+            System.out.println(num + " is NOT an Adam Number.");
+        }
+    }
+}
+</code></pre>
+        </div>
+
+    </section>
+</div>
+
+<script>
+    // --- Interactive Checker Logic ---
+    function reverseInt(n) {
+        return parseInt(n.toString().split('').reverse().join('')) * Math.sign(n);
+    }
+
+    function checkAdam() {
+        const inputVal = document.getElementById('adamInput').value;
+        const resultDisplay = document.getElementById('result-display');
+        
+        if (inputVal === "") {
+            resultDisplay.style.display = "block";
+            resultDisplay.style.backgroundColor = "var(--color-alert-yellow)";
+            resultDisplay.innerText = "ERROR: NO INPUT DETECTED";
+            return;
+        }
+
+        const num = parseInt(inputVal);
+        
+        // The Adam Logic
+        const originalSquare = num * num;
+        const reversedNum = reverseInt(num);
+        const reversedSquare = reversedNum * reversedNum;
+        
+        const isAdam = reverseInt(originalSquare) === reversedSquare;
+
+        resultDisplay.style.display = "block";
+        
+        if (isAdam) {
+            resultDisplay.style.backgroundColor = "var(--color-neon-green)";
+            resultDisplay.style.color = "black";
+            resultDisplay.innerHTML = `<strong>SUCCESS:</strong> ${num} IS an Adam Number.<br> (${num}²=${originalSquare} ↔ ${reversedNum}²=${reversedSquare})`;
+        } else {
+            resultDisplay.style.backgroundColor = "var(--color-hot-pink)";
+             resultDisplay.style.color = "black";
+             // Using a slightly different message for palindromes which often confuse people
+             if(num == reversedNum) {
+                  resultDisplay.innerHTML = `<strong>FAILURE:</strong> ${num} is a Palindrome, but NOT an Adam Number.`;
+             } else {
+                  resultDisplay.innerHTML = `<strong>FAILURE:</strong> ${num} is NOT an Adam Number.`;
+             }
+        }
+    }
+
+    // --- Tab Switching Logic ---
+    function openTab(evt, tabName) {
+        // Hide all code content
+        var i, codeContent, tabBtn;
+        codeContent = document.getElementsByClassName("code-content");
+        for (i = 0; i < codeContent.length; i++) {
+            codeContent[i].style.display = "none";
+            codeContent[i].className = codeContent[i].className.replace(" active", "");
+        }
+        
+        // Deactivate all buttons
+        tabBtn = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tabBtn.length; i++) {
+            tabBtn[i].className = tabBtn[i].className.replace(" active", "");
+        }
+        
+        // Show the current tab, and add an "active" class to the button that opened the tab
+        document.getElementById(tabName).style.display = "block";
+        document.getElementById(tabName).className += " active";
+        evt.currentTarget.className += " active";
+    }
+</script>
+
+</body>
+</html>
